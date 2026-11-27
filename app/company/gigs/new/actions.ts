@@ -52,3 +52,15 @@ export async function setGigStatus(gigId: string, status: "draft" | "published" 
   if (error) return { error: error.message };
   redirect("/company/gigs");
 }
+
+export async function deleteGig(gigId: string) {
+  const supabase = await createClient();
+  const user = await getSessionUser(supabase);
+  if (!user) redirect("/login");
+
+  // The database only lets the owner delete a gig nobody has applied to
+  const { data, error } = await supabase.from("gigs").delete().eq("id", gigId).select("id");
+  if (error) return { error: error.message };
+  if (!data?.length) return { error: "This gig already has applicants, so it can only be closed" };
+  redirect("/company/gigs");
+}

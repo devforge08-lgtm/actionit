@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { setGigStatus } from "./new/actions";
+import { DeleteGigButton } from "./delete-gig-button";
 import { formatReward, formatDeadline } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Users, Briefcase } from "lucide-react";
@@ -124,6 +125,7 @@ export default async function MyGigsPage() {
                       </Button>
                     </form>
                   )}
+                  {g.applicant_count === 0 && <DeleteGigButton gigId={g.id} />}
                 </div>
               </div>
             );
