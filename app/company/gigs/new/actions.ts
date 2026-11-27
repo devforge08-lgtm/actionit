@@ -49,7 +49,7 @@ export async function createGig(formData: FormData) {
 export async function setGigStatus(gigId: string, status: "draft" | "published" | "closed") {
   const supabase = await createClient();
   const { error } = await supabase.from("gigs").update({ status }).eq("id", gigId);
-  if (error) return { error: error.message };
+  if (error) return { error: gigErrorMessage(error.message) };
   redirect("/company/gigs");
 }
 
@@ -63,4 +63,14 @@ export async function deleteGig(gigId: string) {
   if (error) return { error: error.message };
   if (!data?.length) return { error: "This gig already has applicants, so it can only be closed" };
   redirect("/company/gigs");
+}
+
+// Readable text for the checks in gig_and_role_guards.sql
+function gigErrorMessage(message: string) {
+  if (message.includes("status_change_not_allowed"))
+    return "This gig can't be moved to that status. A full gig, a gig past its deadline, or a gig with a winner can't be reopened.";
+  if (message.includes("reward_locked")) return "Students have already applied, so the reward can't change";
+  if (message.includes("deadline_only_later")) return "Students have already applied, so the deadline can only move later";
+  if (message.includes("field_locked")) return "That part of the gig can't be changed";
+  return message;
 }

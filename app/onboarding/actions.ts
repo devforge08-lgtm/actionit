@@ -66,6 +66,8 @@ export async function completeOnboarding(formData: FormData) {
 
   if (error) {
     if (error.code === "23505") return { error: "That username is taken" };
+    if (error.message.includes("role_locked"))
+      return { error: "Your account type is already set. Contact us if it needs changing." };
     return { error: error.message };
   }
 
